@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>高松 × 小豆島 10大精選景點手繪導覽（協作平台免捲動分頁版）</title>
+<style>
+  :root {
+    --bg-cream: #FDF8EE;
+    --sea-blue: #CBE7F5;
+    --navy: #1D4E89;
+    --olive: #3E6B48;
+    --amber-bg: #FFFBEB;
+    --amber-border: #F59E0B;
+    --text-main: #1F2937;
+    --text-muted: #6B7280;
+    --card-bg: #FFFFFF;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    background-color: var(--bg-cream);
+    color: var(--text-main);
+  }
+  .app-shell {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    width: 100%;
+    overflow: hidden;
+  }
+  header {
+    flex: 0 0 auto;
+    background: #FFFFFF;
+    border-bottom: 1px solid #E5E7EB;
+    padding: 8px 12px 6px;
+    z-index: 20;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.04);
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  h1 {
+    font-size: 0.98rem;
+    font-weight: 800;
+    color: var(--navy);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .filter-group {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .filter-btn {
+    border: 1px solid #D1D5DB;
+    background: #F9FAFB;
+    color: #374151;
+    padding: 4px 8px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .filter-btn.active {
+    background: var(--navy);
+    color: #FFFFFF;
+    border-color: var(--navy);
+  }
+  .pill-bar {
+    display: flex;
+    gap: 5px;
+    overflow-x: auto;
+    padding: 2px 0;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .pill-bar::-webkit-scrollbar { display: none; }
+  .spot-pill {
+    flex: 0 0 auto;
+    border: 1px solid #E5E7EB;
+    background: #F9FAFB;
+    color: #374151;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .spot-pill.takamatsu.active {
+    background: var(--navy);
+    color: #FFFFFF;
+    border-color: var(--navy);
+  }
+  .spot-pill.shodoshima.active {
+    background: var(--olive);
+    color: #FFFFFF;
+    border-color: var(--olive);
+  }
+
+  /* 手機版主分頁切換列 (地圖 vs 景點詳情) */
+  .mobile-tab-bar {
+    flex: 0 0 auto;
+    display: none;
+    background: #F3F4F6;
+    padding: 4px 12px;
+    gap: 8px;
+    border-bottom: 1px solid #E5E7EB;
+  }
+  .view-tab {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: #4B5563;
+    padding: 6px 8px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .view-tab.active {
+    background: #FFFFFF;
+    color: var(--navy);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+  }
+
+  .main-container {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: row;
+    max-width: 1280px;
+    width: 100%;
+    margin: 0 auto;
+    overflow: hidden;
+  }
+  .map-section {
+    flex: 0 0 54%;
+    height: 100%;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--sea-blue);
+    border-right: 1px solid #BAE6FD;
+    overflow: hidden;
+  }
+  .map-wrapper {
+    width: 100%;
+    height: 100%;
+    max-width: 660px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--sea-blue);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 3px 12px rgba(29, 78, 137, 0.12);
+    border: 2px solid #FFFFFF;
+  }
+  svg.map-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    user-select: none;
+  }
+  .marker-group { cursor: pointer; }
+  .marker-ring {
+    fill: none;
+    stroke: #F59E0B;
+    stroke-width: 4;
+    opacity: 0;
+  }
+  .marker-group.selected .marker-ring { opacity: 1; }
+
+  /* 景點詳情區：單屏免捲動緊湊卡片設計 */
+  .detail-section {
+    flex: 0 0 46%;
+    height: 100%;
+    padding: 10px 14px;
+    background: var(--card-bg);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+  .card-top-grid {
+    display: flex;
+    gap: 10px;
+    align-items: stretch;
+    margin-bottom: 8px;
+    flex: 0 0 auto;
+  }
+  .hero-photo-box {
+    position: relative;
+    flex: 0 0 42%;
+    aspect-ratio: 4 / 3;
+    max-height: 112px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #DBEAFE 0%, #E0F2FE 100%);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  }
+  .hero-photo-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .hero-caption {
+    position: absolute;
+    left: 4px;
+    bottom: 4px;
+    right: 4px;
+    background: rgba(15, 23, 42, 0.72);
+    color: #FFFFFF;
+    font-size: 0.62rem;
+    padding: 2px 5px;
+    border-radius: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .title-meta-col {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .badge-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 3px;
+  }
+  .region-badge {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    color: #FFFFFF;
+  }
+  .region-badge.takamatsu { background: var(--navy); }
+  .region-badge.shodoshima { background: var(--olive); }
+  .spot-counter {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+  .spot-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #111827;
+    line-height: 1.25;
+    margin-bottom: 2px;
+  }
+  .spot-subtitle {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .meta-box {
+    flex: 0 0 auto;
+    background: #F3F4F6;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 0.76rem;
+    line-height: 1.38;
+    margin-bottom: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .meta-line {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .highlight-wrap {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin-bottom: 6px;
+  }
+  .section-label {
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #111827;
+    margin-bottom: 3px;
+  }
+  .highlight-list {
+    padding-left: 16px;
+    font-size: 0.77rem;
+    line-height: 1.4;
+    color: #374151;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .highlight-list li {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .ticket-card {
+    flex: 0 0 auto;
+    background: var(--amber-bg);
+    border: 1px solid #FDE68A;
+    border-left: 3.5px solid var(--amber-border);
+    border-radius: 8px;
+    padding: 6px 9px;
+    margin-bottom: 6px;
+  }
+  .ticket-card-title {
+    font-weight: 800;
+    color: #92400E;
+    font-size: 0.75rem;
+    margin-bottom: 1px;
+  }
+  .ticket-card p {
+    color: #78350F;
+    font-size: 0.74rem;
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .bottom-controls {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .ref-list {
+    list-style: none;
+    display: flex;
+    gap: 5px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .ref-list::-webkit-scrollbar { display: none; }
+  .ref-list li { flex: 0 0 auto; }
+  .ref-list a {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--navy);
+    background: #EFF6FF;
+    border: 1px solid #BFDBFE;
+    padding: 3px 8px;
+    border-radius: 6px;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .nav-buttons {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .nav-btn {
+    flex: 1;
+    padding: 7px 6px;
+    border: 1px solid #D1D5DB;
+    background: #FFFFFF;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #1F2937;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .nav-btn.map-jump-btn {
+    display: none;
+    background: #EFF6FF;
+    border-color: #93C5FD;
+    color: var(--navy);
+  }
+  .nav-btn:active { background: #E5E7EB; }
+
+  /* 手機 / 窄螢幕（含 Google 協作平台內嵌框）切換為分頁模式，完全免捲動 */
+  @media (max-width: 900px) {
+    .mobile-tab-bar { display: flex; }
+    .map-section, .detail-section {
+      flex: 1 1 100%;
+      width: 100%;
+      height: 100%;
+      border-right: none;
+    }
+    .main-container[data-mobile-view="map"] .detail-section { display: none; }
+    .main-container[data-mobile-view="detail"] .map-section { display: none; }
+    .nav-btn.map-jump-btn { display: inline-block; }
+  }
+
+  /* 針對高度極小的內嵌框做彈性微縮，確保底部按鈕永遠露在可視範圍內 */
+  @media (max-height: 560px) {
+    header { padding: 5px 10px 4px; }
+    .header-top { margin-bottom: 4px; }
+    h1 { font-size: 0.88rem; }
+    .mobile-tab-bar { padding: 3px 10px; }
+    .view-tab { padding: 4px 6px; font-size: 0.76rem; }
+    .detail-section { padding: 6px 10px; }
+    .hero-photo-box { max-height: 78px; flex-basis: 34%; }
+    .card-top-grid { margin-bottom: 4px; }
+    .meta-box { padding: 4px 8px; margin-bottom: 4px; font-size: 0.71rem; }
+    .highlight-list { font-size: 0.72rem; gap: 2px; }
+    .ticket-card { padding: 4px 8px; margin-bottom: 4px; }
+    .ticket-card p { -webkit-line-clamp: 2; font-size: 0.7rem; }
+    .nav-btn { padding: 5px 4px; font-size: 0.74rem; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header id="topHeader">
+    <div class="header-top">
+      <h1>高松 × 小豆島 10大景點手繪導覽</h1>
+      <div class="filter-group">
+        <button class="filter-btn active" data-filter="all">全部 (10)</button>
+        <button class="filter-btn" data-filter="takamatsu">高松 (1–5)</button>
+        <button class="filter-btn" data-filter="shodoshima">小豆島 (6–10)</button>
+      </div>
+    </div>
+    <div class="pill-bar" id="pillBar"></div>
+  </header>
+
+  <div class="mobile-tab-bar" id="mobileTabBar">
+    <button type="button" class="view-tab active" data-tab="map">🗺️ 手繪路線地圖</button>
+    <button type="button" class="view-tab" data-tab="detail" id="detailTabBtn">📸 景點詳情 (06 天使之路)</button>
+  </div>
+
+  <div class="main-container" id="mainContainer" data-mobile-view="map">
+    <section class="map-section" id="mapSection">
+      <div class="map-wrapper">
+        <svg class="map-svg" viewBox="0 0 800 840" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="wavePattern" width="80" height="40" patternUnits="userSpaceOnUse">
+              <path d="M 10 20 Q 25 12 40 20 T 70 20" fill="none" stroke="#93C5FD" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+            </pattern>
+          </defs>
+          <rect width="800" height="840" fill="#CBE7F5"/>
+          <rect width="800" height="840" fill="url(#wavePattern)"/>
+
+          <g transform="translate(700, 75)">
+            <circle cx="0" cy="0" r="32" fill="#FFFFFF" fill-opacity="0.88" stroke="#1D4E89" stroke-width="2"/>
+            <polygon points="0,-22 6,-4 0,-9 -6,-4" fill="#DC2626"/>
+            <polygon points="0,22 6,4 0,9 -6,4" fill="#1D4E89"/>
+            <text x="0" y="-25" text-anchor="middle" font-size="11" font-weight="bold" fill="#1D4E89">N</text>
+          </g>
+          <text x="38" y="54" font-size="24" font-weight="800" fill="#1D4E89">瀨戶內海 Seto Inland Sea</text>
+          <text x="38" y="80" font-size="16" font-weight="700" fill="#1E40AF">點擊地圖圓圈編號，直接切換至該景點實景與三月提醒</text>
+
+          <!-- 小豆島 -->
+          <path d="M 330 190 C 370 155, 450 145, 520 160 C 590 145, 665 165, 695 215 C 725 265, 705 330, 665 360 C 625 390, 560 375, 515 385 C 470 395, 430 435, 385 420 C 340 405, 315 365, 325 320 C 335 275, 290 225, 330 190 Z"
+                fill="#FDF8EE" stroke="#84A98C" stroke-width="4"/>
+          <text x="515" y="188" text-anchor="middle" font-size="20" font-weight="800" fill="#3E6B48">小豆島 Shodoshima</text>
+
+          <path d="M 480 235 L 510 195 L 540 235 M 525 235 L 555 202 L 582 235" fill="none" stroke="#6B9080" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="465" y="310" width="16" height="22" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.5"/>
+          <polygon points="463,310 473,298 483,310" fill="#2563EB"/>
+          <line x1="460" y1="295" x2="486" y2="315" stroke="#4B5563" stroke-width="2"/>
+          <line x1="486" y1="295" x2="460" y2="315" stroke="#4B5563" stroke-width="2"/>
+
+          <!-- 高松市區 -->
+          <path d="M 40 540 C 140 530, 230 535, 320 525 C 375 518, 415 475, 455 480 C 495 485, 510 525, 560 535 C 630 545, 710 540, 760 555 L 760 805 L 40 805 Z"
+                fill="#FDF8EE" stroke="#93A8AC" stroke-width="4"/>
+          <text x="200" y="775" text-anchor="middle" font-size="20" font-weight="800" fill="#1D4E89">四國・高松市 Takamatsu</text>
+
+          <polygon points="420,515 445,482 495,482 520,515" fill="#D8E2DC" stroke="#52796F" stroke-width="2.5"/>
+          <circle cx="165" cy="675" r="14" fill="#52796F"/>
+          <circle cx="182" cy="682" r="11" fill="#74C69D"/>
+          <rect x="172" y="688" width="4" height="12" fill="#7F5539"/>
+
+          <!-- 渡輪航線 -->
+          <path d="M 285 528 Q 315 440 365 365" fill="none" stroke="#1D4E89" stroke-width="3" stroke-dasharray="7,7"/>
+          <g transform="translate(318, 445)">
+            <rect x="-32" y="-14" width="64" height="28" rx="14" fill="#FFFFFF" stroke="#1D4E89" stroke-width="2"/>
+            <text x="0" y="5" text-anchor="middle" font-size="13" font-weight="800" fill="#1D4E89">渡輪60分</text>
+          </g>
+
+          <g id="mapMarkers"></g>
+        </svg>
+      </div>
+    </section>
+
+    <section class="detail-section" id="detailPanel"></section>
+  </div>
+</div>
+
+<script>
+(function() {
+  var spots = [
+    {
+      id: 1,
+      region: "takamatsu",
+      regionLabel: "高松市區",
+      title: "01 栗林公園",
+      subtitle: "國家特別名勝・江戶時代迴遊式大名庭園",
+      x: 185, y: 705,
+      transport: "琴電「栗林公園站」步行10分 / JR「栗林公園北口站」步行3分",
+      duration: "建議停留 1.5–2 小時",
+      photo: "https://upload.wikimedia.org/wikipedia/commons/9/91/Ritsurin_park16s3200.jpg",
+      photoFallback: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ0XDQ40ShtM3uvsgeW3qkpFhHRw0sxbs_8YyTyeiHKQ-QUf0LnuxsjKEye&s=10",
+      photoCaption: "栗林公園・偃月橋與南湖",
+      highlights: [
+        "以紫雲山為借景，擁有6座水池與13座假山，「一步一景」江戶庭園代表作。",
+        "3月上旬至中旬正值梅林花期，南湖周遭與偃月橋畔是經典拍攝角度。",
+        "可於「掬月亭」眺望南湖水面，一邊體驗道地抹茶與和菓子。"
+      ],
+      ticket: "成人500日圓、中小學生170日圓（【3月限定提醒】3月16日開園紀念日全園免費入園！和船成人620日圓）。",
+      refs: [
+        { label: "栗林公園官網", url: "https://www.my-kagawa.jp/ritsurin" },
+        { label: "高松觀光協會", url: "https://www.takamatsu-kankou.or.jp/" },
+        { label: "PTT 日旅版", url: "https://www.ptt.cc/bbs/Japan_Travel/search?q=%E6%A0%97%E6%9E%97%E5%85%AC%E5%9C%92" }
+      ]
+    },
+    {
+      id: 2,
+      region: "takamatsu",
+      regionLabel: "高松市區",
+      title: "02 高松城跡（玉藻公園）",
+      subtitle: "日本三大水城・引入瀨戶內海水的歷史城郭",
+      x: 325, y: 565,
+      transport: "JR「高松站」步行3分 / 琴電「高松築港站」步行2分",
+      duration: "建議停留 1–1.5 小時",
+      photo: "https://assets.my-kagawa.jp/storage/tourism_attractions/10093/responsive_images/RzFtje3DjUp3GJ05ZmFAOIH5IPB47oqhzWYE1YgZ__1613_1075.jpeg",
+      photoFallback: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSwzZB052-1vHvr2MKafZRCJEMkeHsrMMMPHVyTj2A9U8etUMvfTwJq2e9T&s=10",
+      photoCaption: "玉藻公園・海水護城河與披雲閣",
+      highlights: [
+        "護城河直接引入瀨戶內海海水，可見真鯛與黑鯛悠游並體驗餵魚。",
+        "重要文化財「披雲閣」採優雅書院造建築與枯山水庭園設計。",
+        "緊鄰高松港碼頭，最適合安排在前往小豆島搭船前後順遊。"
+      ],
+      ticket: "成人200日圓、兒童100日圓（【3月營運提醒】護城河「城舟體驗」每年3月1日起恢復航行，乘船費成人500日圓）。",
+      refs: [
+        { label: "玉藻公園官網", url: "http://www.takamatsujyo.com/" },
+        { label: "香川觀光指南", url: "https://www.my-kagawa.jp/" },
+        { label: "PTT 日旅版", url: "https://www.ptt.cc/bbs/Japan_Travel/search?q=%E7%8E%89%E8%97%BB%E5%85%AC%E5%9C%92" }
+      ]
+    },
+    {
+      id: 3,
+      region: "takamatsu",
+      regionLabel: "高松市區",
+      title: "03 屋島（Mt. Yashima）",
+      subtitle: "源平合戰古戰場・俯瞰瀨戶內海多島美",
+      x: 470, y: 495,
+      transport: "琴電「屋島站」或 JR「屋島站」轉乘屋島接駁巴士約10分鐘",
+      duration: "建議停留 1.5–2 小時",
+      photo: "https://shikoku-guide.com/datas/sightseeing_en/images/1_020240829121227_Nj79O.jpg",
+      photoFallback: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQf8zLZPvKzmoCompyx0ygMDhQb3bbWQ4UwM1INvDPLNqjZY2Vu96ps0g4&s=10",
+      photoCaption: "屋島山頂展望台・俯瞰瀨戶內海",
+      highlights: [
+        "形似屋頂的熔岩台地，從「獅子的靈巖」展望台遠眺女木島、男木島與小豆島。",
+        "山頂可體驗傳統「丟瓦片（かわらけ投げ）」祈福開運活動。",
+        "全新建築設施「Yashimaaru（やしまーる）」提供無死角全天候海景步道。"
+      ],
+      ticket: "山頂展望台與 Yashimaaru 免費入場；祈福瓦片約 200–300 日圓；接駁巴士單程 200 日圓。",
+      refs: [
+        { label: "屋島導覽官網", url: "https://www.yashima-navi.jp/" },
+        { label: "Yashimaaru", url: "https://www.yashima-navi.jp/yashimaru/" },
+        { label: "PTT 日旅版", url: "https://www.ptt.cc/bbs/Japan_Travel/search?q=%E5%B1%8B%E5%B3%B6" }
+      ]
+    },
+    {
+      id: 4,
+      region: "takamatsu",
+      regionLabel: "高松市區",
+      title: "04 四國民家博物館「四國村」",
+      subtitle: "江戶至大正古民家聚落・安藤忠雄建築畫廊",
+      x: 525, y: 575,
+      transport: "琴電「琴電屋島站」步行5分 / JR「屋島站」步行10分",
+      duration: "建議停留 2 小時",
+      photo: "https://www.shikokumura.or.jp/wp-content/uploads/2020/11/20211012042424.jpg",
+      photoFallback: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT2VV1lQXeVmeEh7q6q4_Gr6hjMR9FFqBLP6xTbI0QEzP3VZJQLeaWvcPJf&s=10",
+      photoCaption: "四國村博物館・復原祖谷藤橋",
+      highlights: [
+        "將四國各地江戶至大正時期茅草古民家、製糖與醬油釀造屋完整移築復原。",
+        "園內重現德島秘境「祖谷藤橋」，可親自體驗走過藤蔓吊橋的搖晃感。",
+        "山腰設有安藤忠雄設計「四國村畫廊」，入口還有著名古民家烏龍麵「わら家」。"
+      ],
+      ticket: "成人1,600日圓、大學生1,000日圓、國高中生600日圓（小學生以下免費；合作飯店常有優惠券）。",
+      refs: [
+        { label: "四國村官網", url: "https://www.shikokumura.or.jp/" },
+        { label: "香川觀光協會", url: "https://www.my-kagawa.jp/" },
+        { label: "PTT 日旅版", url: "https://www.ptt.cc/bbs/Japan_Travel/search?q=%E5%9B%9B%E5%9C%8B%E6%9D%91" }
+      ]
+    },
+    {
+      id: 5,
+      region: "takamatsu",
+      regionLabel: "高松市區",
+      title: "05 Sunport 高松（高松港區）",
+      subtitle: "全玻璃赤燈塔・高松跳島交通與購物樞紐",
+      x: 265, y: 535,
+      transport: "JR「高松站」步行2分，緊鄰高松港渡輪碼頭",
+      duration: "建議停留 1 小時",
+      photo: "https://s3.ap-northeast-1.amazonaws.com/production.guidoor.jp/images/Dc7bYw7TGzuWw2Ec6cXEmpyKht63G4nalR2GEQW4.jpeg",
+      photoFallback: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSpuFT7l8NjqnwsWk6ypkS9xRsHaXyeKnUNDDUe1znak0TRpnEt70X0Gjw&s=10",
+      photoCaption: "高松港防波堤・全玻璃赤燈塔",
+      highlights: [
+        "防波堤末端「せとしるべ（赤燈塔）」為全球首座全玻璃燈塔，夜晚點燈通體透紅。",
+        "連接高松港渡輪碼頭與 JR 車站，匯集讚岐烏龍麵名店、香川伴手禮與海景餐廳。",
+        "高松象徵塔（Symbol Tower）設有免費展望空間，可俯瞰港灣船隻進出。"
+      ],
+      ticket: "港區海濱步道、赤燈塔外觀與展望空間皆為免費參觀（無需門票）。",
+      refs: [
+        { label: "Sunport 官網", url: "https://www.sunport.or.jp/" },
+        { label: "小豆島渡輪", url: "https://www.shikokuferry.com/" },
+        { label: "PTT 日旅版", url: "https://www.ptt.cc/bbs/Japan_Travel/search?q=%E9%AB%98%E6%9D%BE%E6%B8%AF" }
+      ]
+    },
+    {
+      id: 6,
+      region: "shodoshima",
+      regionLabel: "小豆島",
+      title: "06 天使之路（Angel Road）",
+      subtitle: "每日僅現身兩次的退潮白色沙洲奇景",
+      x: 375, y: 355,
+      transport: "土庄港搭橄欖巴士（西浦線）至「國際飯店（天使之路前）」步行2分",
+      duration: "建議停留 1 小時",
+      photo: "https://shikoku-tourism.com/image/rendering/attraction_image/109449/trim.900/3/2?v=c4ea22caccc04e0a0f6bfc051c75c5bbd7f84f26",
+      photoFallback: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTraC3_1rJHJgtxdTs6BjFcg8PE4Td9BXHgGlOFNicZnWL9za9qyAikcPRk&s=10",
+      photoCaption: "小豆島天使之路（Angel Road）",
+      highlights: [
+        "每天僅在兩次退潮前後約2小時浮現500公尺白色沙洲，相連小豆島與弁天島。",
+        "出發前務必先查土庄町官網當日潮汐時間表，以免漲潮期間無法步行通過。",
+        "入口旁「約束之丘展望台」可居高臨下拍出整條白色沙洲與瀨戶內海倒影。"
+      ],
+      ticket: "自然海岸景觀，24小時免費開放參觀（無需門票；入口可選購貝殼繪馬祈福）。",
+      refs: [
+        { label: "土庄町潮汐表", url: "https://www.town.tonosho.kagawa.jp/" },
+        { label: "四國觀光機構", url: "https://shikoku-tourism.com/en/see-and-do/10086" },
+        { label: "PTT 日旅版", url: "https://www.ptt.cc/bbs/Japan_Travel/search?q=%E5%A4%A9%E4%BD%BF%E4%B9%8B%E8%B7%AF" }
+      ]
+    },
+    {
+      id: 7,
+      region: "shodoshima",
+      regionLabel: "小豆島",
+      title: "07 小豆島橄欖公園",
+      subtitle: "純白希臘風車・《魔女宅急便》魔法掃帚打卡地",
+      x: 470, y: 335,
+      transport: "土庄港或池田港搭橄欖巴士至「橄欖公園口」站步行5分",
+      duration: "建議停留 1.5 小時",
+      photo: "https://kosublog.com/wp-content/uploads/2015/08/olive-park-5.jpg",
+      photoFallback: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR-unUNXCWb346pFnqnBDW9cgX8fOid4qnsePeG98hVg8gYDY27VfmGprW8&s=10",
+      photoCaption: "小豆島橄欖公園・希臘風車",
+      highlights: [
+        "日本橄欖栽培發源地，山丘種植逾2,000棵橄欖樹，搭配純白希臘風車超好拍。",
+        "橄欖紀念館免費出借《魔女宅急便》同款魔法掃帚，可在風車前拍飛躍照。",
+        "可尋找心形橄欖葉製成書籤，並品嚐清爽微香的橄欖霜淇淋。"
+      ],
+      ticket: "園區免費入園、魔法掃帚免費出借（製作心形橄欖葉書籤材料費約 300 日圓）。",
+      refs: [
+        { label: "橄欖公園官網", url: "https://www.olive-pk.jp/" },
+        { label: "小豆島觀光協會", url: "https://shodoshima.or.jp/" },
+        { label: "PTT 日旅版", url: "https://www.ptt.cc/bbs/Japan_Travel/search?q=%E6%A9%84%E6%AC%96%E5%85%AC%E5%9C%92" }
+      ]
+    },
+    {
+      id: 8,
+      region: "shodoshima",
+      regionLabel: "小豆島",
+      title: "08 寒霞溪纜車（山頂站）",
+      subtitle: "日本三大美麗溪谷・海天一線奇岩絕景",
+      x: 535, y: 235,
+      transport: "草壁港搭橄欖巴士（神懸線）至「紅雲亭」轉纜車（平日班次少建議自駕/計程車）",
+      duration: "建議停留 1.5–2 小時",
+      photo: "https://shikoku-tourism.com/image/rendering/attraction_image/76807/trim.900/3/2?v=569f46de84791ab82dcffa92b12a2d81cada7da9",
+      photoFallback: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRuzLBzion9FAqxsgSKHGeN6oe0Kd4w0N6GSPzBpTEJetBkbmDYsjU3SGpn&s=10",
+      photoCaption: "寒霞溪纜車・奇岩溪谷絕景",
+      highlights: [
+        "日本唯一能同時將深邃奇岩溪谷與瀨戶內海景盡收眼底的空中纜車。",
+        "山頂設有多座展望台，春季3月空氣清澈，遠眺內海島嶼視野極佳。",
+        "山頂可體驗投擲祈福瓦片，號稱耗資一億日圓打造的豪華公廁也是話題。"
+      ],
+      ticket: "【3月重要費率提醒】3/1–3/20 淡季往返成人 1,890日圓；3/21起一般季節往返成人 2,340日圓（兒童半價）。",
+      refs: [
+        { label: "寒霞溪纜車官網", url: "https://www.kankakei.co.jp/" },
+        { label: "小豆島橄欖巴士", url: "https://www.shodoshima-olive-bus.com/" },
+        { label: "PTT 日旅版", url: "https://www.ptt.cc/bbs/Japan_Travel/search?q=%E5%AF%92%E9%9C%9E%E6%BA%AA" }
+      ]
+    },
+    {
+      id: 9,
+      region: "shodoshima",
+      regionLabel: "小豆島",
+      title: "09 丸金醬油紀念館",
+      subtitle: "百年木造合掌造釀造廠・必嚐醬油霜淇淋",
+      x: 615, y: 305,
+      transport: "小豆島橄欖巴士（坂手線／南迴福田線）至「丸金前」站下車即達",
+      duration: "建議停留 45分–1 小時",
+      photo: "https://www.japan-guide.com/g20/5434_11.jpg",
+      photoFallback: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQsmNCb9SYLUxCK3NmhB2k_2_v57H5T30ws_Tc2Pn1TfRm4omu8tKGpN-Uz&s=10",
+      photoCaption: "丸金醬油紀念館・百年木造廠",
+      highlights: [
+        "位於小豆島「醬之鄉」，由大正時期國家登錄有形文化財木造工廠改建而成。",
+        "館內展示直徑逾兩公尺的巨大杉木釀造桶與古法製醬器具，豆麥香氣濃郁。",
+        "館外賣店「醬油霜淇淋」帶有焦糖般的微鹹甜韻，是造訪醬之鄉必吃甜點。"
+      ],
+      ticket: "入館門票：成人400日圓、國中小學生200日圓（購票入場通常附贈一瓶紀念版迷你醬油）。",
+      refs: [
+        { label: "丸金醬油官網", url: "https://www.moritakk.com/know/marukin_kinenkan/" },
+        { label: "小豆島町觀光", url: "https://www.town.shodoshima.lg.jp/" },
+        { label: "PTT 日旅版", url: "https://www.ptt.cc/bbs/Japan_Travel/search?q=%E4%B8%B8%E9%87%91%E9%86%AC%E6%B2%B9" }
+      ]
+    },
+    {
+      id: 10,
+      region: "shodoshima",
+      regionLabel: "小豆島",
+      title: "10 二十四之瞳電影村",
+      subtitle: "昭和初期海邊木造分校片場・渡之舟海上接駁",
+      x: 595, y: 360,
+      transport: "橄欖巴士（田之浦電影村線）終點站 / 或自橄欖灘搭「渡之舟」約10分",
+      duration: "建議停留 1.5 小時",
+      photo: "https://assets.my-kagawa.jp/storage/tourism_attractions/10121/responsive_images/kzN2Xd4gjSuoK01dRGqVO9WpzVdHN7pr7NqcNGcI__1728_1152.jpeg",
+      photoFallback: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQMn3Z9TBk3ReFMpryWcfGA10WUcxo-RbYu-U5M-9SG3G8kk0YsioL0_a0&s=10",
+      photoCaption: "二十四之瞳電影村・昭和海邊分校",
+      highlights: [
+        "保留電影《二十四之瞳》拍攝搭建的木造分校校舍、男老師之家與復古茶屋。",
+        "教室黑板與課桌椅完整重現昭和初期氛圍，窗外即是平靜內海灣。",
+        "村內電影館放映經典影片，並供應懷舊營養午餐（炸麵包與鋁製餐盤）。"
+      ],
+      ticket: "成人890日圓、小學生400日圓（【3月復航提醒】往返橄欖公園的海上接駁船「渡之舟」3月15日起恢復航行，單程500日圓）。",
+      refs: [
+        { label: "二十四之瞳官網", url: "https://www.24hitomi.or.jp/" },
+        { label: "小豆島觀光協會", url: "https://shodoshima.or.jp/" },
+        { label: "PTT 日旅版", url: "https://www.ptt.cc/bbs/Japan_Travel/search?q=%E4%BA%8C%E5%8D%81%E5%9B%9B%E4%B9%8B%E7%9E%B3" }
+      ]
+    }
+  ];
+
+  var selectedId = 6;
+  var currentFilter = "all";
+  var currentMobileView = "map";
+
+  var mapMarkersGroup = document.getElementById("mapMarkers");
+  var pillBar = document.getElementById("pillBar");
+  var detailPanel = document.getElementById("detailPanel");
+  var filterBtns = document.querySelectorAll(".filter-btn");
+  var viewTabs = document.querySelectorAll(".view-tab");
+  var detailTabBtn = document.getElementById("detailTabBtn");
+  var mainContainer = document.getElementById("mainContainer");
+
+  function setMobileView(view) {
+    currentMobileView = view;
+    mainContainer.setAttribute("data-mobile-view", view);
+    for (var i = 0; i < viewTabs.length; i++) {
+      var tab = viewTabs[i];
+      if (tab.getAttribute("data-tab") === view) {
+        tab.classList.add("active");
+      } else {
+        tab.classList.remove("active");
+      }
+    }
+  }
+
+  function renderMapMarkers() {
+    while (mapMarkersGroup.firstChild) {
+      mapMarkersGroup.removeChild(mapMarkersGroup.firstChild);
+    }
+    var svgNS = "http://www.w3.org/2000/svg";
+    for (var i = 0; i < spots.length; i++) {
+      var spot = spots[i];
+      var isVisible = (currentFilter === "all" || spot.region === currentFilter);
+      var g = document.createElementNS(svgNS, "g");
+      g.setAttribute("class", "marker-group" + (spot.id === selectedId ? " selected" : ""));
+      g.setAttribute("transform", "translate(" + spot.x + "," + spot.y + ")");
+      g.style.opacity = isVisible ? "1" : "0.22";
+
+      var ring = document.createElementNS(svgNS, "circle");
+      ring.setAttribute("class", "marker-ring");
+      ring.setAttribute("r", "26");
+      g.appendChild(ring);
+
+      var circle = document.createElementNS(svgNS, "circle");
+      circle.setAttribute("r", "20");
+      circle.setAttribute("fill", spot.region === "takamatsu" ? "#1D4E89" : "#3E6B48");
+      circle.setAttribute("stroke", "#FFFFFF");
+      circle.setAttribute("stroke-width", "3.5");
+      g.appendChild(circle);
+
+      var text = document.createElementNS(svgNS, "text");
+      text.setAttribute("y", "6");
+      text.setAttribute("text-anchor", "middle");
+      text.setAttribute("fill", "#FFFFFF");
+      text.setAttribute("font-size", "15");
+      text.setAttribute("font-weight", "800");
+      text.textContent = String(spot.id);
+      g.appendChild(text);
+
+      var hit = document.createElementNS(svgNS, "circle");
+      hit.setAttribute("r", "34");
+      hit.setAttribute("fill", "transparent");
+      g.appendChild(hit);
+
+      (function(id) {
+        g.addEventListener("click", function() {
+          selectSpot(id, true);
+        });
+      })(spot.id);
+
+      mapMarkersGroup.appendChild(g);
+    }
+  }
+
+  function renderPills() {
+    while (pillBar.firstChild) {
+      pillBar.removeChild(pillBar.firstChild);
+    }
+    for (var i = 0; i < spots.length; i++) {
+      var spot = spots[i];
+      if (currentFilter !== "all" && spot.region !== currentFilter) continue;
+      var btn = document.createElement("button");
+      btn.className = "spot-pill " + spot.region + (spot.id === selectedId ? " active" : "");
+      btn.textContent = spot.title;
+      (function(id) {
+        btn.addEventListener("click", function() {
+          selectSpot(id, true);
+        });
+      })(spot.id);
+      pillBar.appendChild(btn);
+    }
+  }
+
+  function renderDetail() {
+    var spot = null;
+    for (var i = 0; i < spots.length; i++) {
+      if (spots[i].id === selectedId) {
+        spot = spots[i];
+        break;
+      }
+    }
+    if (!spot) return;
+
+    detailTabBtn.textContent = "📸 景點詳情 (" + spot.title.split("（")[0] + ")";
+
+    while (detailPanel.firstChild) {
+      detailPanel.removeChild(detailPanel.firstChild);
+    }
+
+    /* 上半部：左側實景縮圖 + 右側標題摘要 */
+    var topGrid = document.createElement("div");
+    topGrid.className = "card-top-grid";
+
+    if (spot.photo) {
+      var photoBox = document.createElement("div");
+      photoBox.className = "hero-photo-box";
+
+      var img = document.createElement("img");
+      img.src = spot.photo;
+      img.alt = spot.title;
+      img.setAttribute("referrerpolicy", "no-referrer");
+      img.onerror = function() {
+        if (spot.photoFallback && this.src !== spot.photoFallback) {
+          this.src = spot.photoFallback;
+        } else {
+          photoBox.style.display = "none";
+        }
+      };
+      photoBox.appendChild(img);
+
+      if (spot.photoCaption) {
+        var cap = document.createElement("div");
+        cap.className = "hero-caption";
+        cap.textContent = spot.photoCaption;
+        photoBox.appendChild(cap);
+      }
+      topGrid.appendChild(photoBox);
+    }
+
+    var titleCol = document.createElement("div");
+    titleCol.className = "title-meta-col";
+
+    var badgeRow = document.createElement("div");
+    badgeRow.className = "badge-row";
+    var badge = document.createElement("span");
+    badge.className = "region-badge " + spot.region;
+    badge.textContent = spot.regionLabel;
+    var counter = document.createElement("span");
+    counter.className = "spot-counter";
+    counter.textContent = spot.id + " / 10";
+    badgeRow.appendChild(badge);
+    badgeRow.appendChild(counter);
+    titleCol.appendChild(badgeRow);
+
+    var titleEl = document.createElement("h2");
+    titleEl.className = "spot-title";
+    titleEl.textContent = spot.title;
+    titleCol.appendChild(titleEl);
+
+    var subEl = document.createElement("div");
+    subEl.className = "spot-subtitle";
+    subEl.textContent = spot.subtitle;
+    titleCol.appendChild(subEl);
+
+    topGrid.appendChild(titleCol);
+    detailPanel.appendChild(topGrid);
+
+    /* 交通與停留時間 */
+    var metaBox = document.createElement("div");
+    metaBox.className = "meta-box";
+    var trDiv = document.createElement("div");
+    trDiv.className = "meta-line";
+    trDiv.textContent = "🚌 " + spot.transport;
+    var duDiv = document.createElement("div");
+    duDiv.className = "meta-line";
+    duDiv.textContent = "⏱️ " + spot.duration;
+    metaBox.appendChild(trDiv);
+    metaBox.appendChild(duDiv);
+    detailPanel.appendChild(metaBox);
+
+    /* 景點特色 */
+    var hlWrap = document.createElement("div");
+    hlWrap.className = "highlight-wrap";
+    var hlLabel = document.createElement("div");
+    hlLabel.className = "section-label";
+    hlLabel.textContent = "景點特色與三月看點";
+    hlWrap.appendChild(hlLabel);
+
+    var ul = document.createElement("ul");
+    ul.className = "highlight-list";
+    for (var j = 0; j < spot.highlights.length; j++) {
+      var li = document.createElement("li");
+      li.textContent = spot.highlights[j];
+      ul.appendChild(li);
+    }
+    hlWrap.appendChild(ul);
+    detailPanel.appendChild(hlWrap);
+
+    /* 門票與三月提醒 */
+    var ticketCard = document.createElement("div");
+    ticketCard.className = "ticket-card";
+    var tTitle = document.createElement("div");
+    tTitle.className = "ticket-card-title";
+    tTitle.textContent = "🎫 門票與三月特別提醒";
+    var tBody = document.createElement("p");
+    tBody.textContent = spot.ticket;
+    ticketCard.appendChild(tTitle);
+    ticketCard.appendChild(tBody);
+    detailPanel.appendChild(ticketCard);
+
+    /* 底部參考連結與切換列 */
+    var bottomControls = document.createElement("div");
+    bottomControls.className = "bottom-controls";
+
+    var refUl = document.createElement("ul");
+    refUl.className = "ref-list";
+    for (var k = 0; k < spot.refs.length; k++) {
+      var refLi = document.createElement("li");
+      var a = document.createElement("a");
+      a.href = spot.refs[k].url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.textContent = "🔗 " + spot.refs[k].label;
+      refLi.appendChild(a);
+      refUl.appendChild(refLi);
+    }
+    bottomControls.appendChild(refUl);
+
+    var navDiv = document.createElement("div");
+    navDiv.className = "nav-buttons";
+
+    var prevBtn = document.createElement("button");
+    prevBtn.className = "nav-btn";
+    prevBtn.textContent = "← 上一站";
+    prevBtn.addEventListener("click", function() {
+      var prevId = selectedId === 1 ? spots.length : selectedId - 1;
+      selectSpot(prevId, false);
+    });
+
+    var mapBtn = document.createElement("button");
+    mapBtn.className = "nav-btn map-jump-btn";
+    mapBtn.textContent = "🗺️ 回地圖";
+    mapBtn.addEventListener("click", function() {
+      setMobileView("map");
+    });
+
+    var nextBtn = document.createElement("button");
+    nextBtn.className = "nav-btn";
+    nextBtn.textContent = "下一站 →";
+    nextBtn.addEventListener("click", function() {
+      var nextId = selectedId === spots.length ? 1 : selectedId + 1;
+      selectSpot(nextId, false);
+    });
+
+    navDiv.appendChild(prevBtn);
+    navDiv.appendChild(mapBtn);
+    navDiv.appendChild(nextBtn);
+    bottomControls.appendChild(navDiv);
+
+    detailPanel.appendChild(bottomControls);
+  }
+
+  function selectSpot(id, switchToDetailOnMobile) {
+    selectedId = id;
+    renderMapMarkers();
+    renderPills();
+    renderDetail();
+    if (switchToDetailOnMobile) {
+      setMobileView("detail");
+    }
+  }
+
+  for (var i = 0; i < filterBtns.length; i++) {
+    filterBtns[i].addEventListener("click", function() {
+      for (var j = 0; j < filterBtns.length; j++) {
+        filterBtns[j].classList.remove("active");
+      }
+      this.classList.add("active");
+      currentFilter = this.getAttribute("data-filter");
+      renderMapMarkers();
+      renderPills();
+    });
+  }
+
+  for (var t = 0; t < viewTabs.length; t++) {
+    viewTabs[t].addEventListener("click", function() {
+      setMobileView(this.getAttribute("data-tab"));
+    });
+  }
+
+  selectSpot(6, false);
+})();
+</script>
+</body>
+</html>
